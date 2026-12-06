@@ -47,11 +47,7 @@ impl ServerMembersRepository for ReferenceNoSqlDb {
   }
 
   fn server_members_is_member_in_timeout(&self, member: &ServerMember) -> bool {
-    if let Some(timeout) = member.timeout {
-      timeout > time_get_millis()
-    } else {
-      false
-    }
+    if let Some(timeout) = member.timeout { timeout > time_get_millis() } else { false }
   }
 
   async fn server_members_get_by_ids(
@@ -98,5 +94,18 @@ impl ServerMembersRepository for ReferenceNoSqlDb {
       members.iter().filter(|srv| srv.1.user_id == user_id).map(|srv| srv.0).collect();
 
     Ok(count.len() as i64)
+  }
+
+  async fn server_members_get_members(
+    &self,
+    _ctx: Arc<Context>,
+    server_id: &str,
+  ) -> Result<Vec<ServerMember>, DBError> {
+    let members = self.server_members.lock().await;
+
+    let found_members: Vec<ServerMember> =
+      members.iter().filter(|srv| srv.1.server_id == server_id).map(|srv| srv.1.clone()).collect();
+
+    Ok(found_members)
   }
 }

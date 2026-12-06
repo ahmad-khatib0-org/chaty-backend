@@ -6,12 +6,12 @@ use chaty_result::errors::{BoxedErr, ErrorType, InternalError};
 use http_body_util::Full;
 use hyper::body::Incoming;
 use hyper::{
-  body::Bytes, server::conn::http1::Builder, service::service_fn, Request, Response, StatusCode,
+  Request, Response, StatusCode, body::Bytes, server::conn::http1::Builder, service::service_fn,
 };
 use hyper_util::rt::tokio::TokioIo;
 use opentelemetry::{
-  metrics::{Counter, Histogram, MeterProvider as _},
   KeyValue,
+  metrics::{Counter, Histogram, MeterProvider as _},
 };
 use opentelemetry_sdk::metrics::SdkMeterProvider;
 use prometheus::{Registry, TextEncoder};
@@ -42,6 +42,8 @@ pub struct MetricsCollector {
   pub groups_list_failed: Counter<u64>,
   pub servers_create_total: Counter<u64>,
   pub servers_create_failed: Counter<u64>,
+  pub server_members_get_total: Counter<u64>,
+  pub server_members_get_failed: Counter<u64>,
   pub channels_get_total: Counter<u64>,
   pub channels_get_failed: Counter<u64>,
   pub messages_get_total: Counter<u64>,
@@ -83,6 +85,8 @@ impl Clone for MetricsCollector {
       groups_list_failed: self.groups_list_failed.clone(),
       servers_create_total: self.servers_create_total.clone(),
       servers_create_failed: self.servers_create_failed.clone(),
+      server_members_get_total: self.server_members_get_total.clone(),
+      server_members_get_failed: self.server_members_get_failed.clone(),
       channels_get_total: self.channels_get_total.clone(),
       channels_get_failed: self.channels_get_failed.clone(),
       messages_get_total: self.messages_get_total.clone(),
@@ -213,6 +217,17 @@ impl MetricsCollector {
       .with_description("Total failed server creations")
       .build();
 
+    // --- Servers Metrics ---
+    let server_members_get_total = meter
+      .u64_counter("api_server_members_get")
+      .with_description("Total server members get requests")
+      .build();
+
+    let server_members_get_failed = meter
+      .u64_counter("api_server_members_get_failed")
+      .with_description("Total failed server members get requests")
+      .build();
+
     // --- Channels Metrics ---
     let channels_get_total =
       meter.u64_counter("api_channels_get").with_description("Total channel get requests").build();
@@ -305,6 +320,8 @@ impl MetricsCollector {
       groups_list_failed,
       servers_create_total,
       servers_create_failed,
+      server_members_get_total,
+      server_members_get_failed,
       channels_get_total,
       channels_get_failed,
       messages_get_total,
@@ -452,6 +469,15 @@ impl MetricsCollector {
   pub fn record_servers_create_failure(&self) {
     self.servers_create_total.add(1, &[]);
     self.servers_create_failed.add(1, &[]);
+  }
+
+  pub fn record_server_members_get_success(&self) {
+    self.server_members_get_total.add(1, &[]);
+  }
+
+  pub fn record_server_members_get_failure(&self) {
+    self.server_members_get_total.add(1, &[]);
+    self.server_members_get_failed.add(1, &[]);
   }
 
   pub fn record_channels_get_success(&self) {

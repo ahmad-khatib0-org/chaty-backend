@@ -1,27 +1,27 @@
 use chaty_proto::{
-  chaty_service_server::ChatyService, search_message_response, ChannelsGetRequest,
-  ChannelsGetResponse, GroupsCreateRequest, GroupsCreateResponse, GroupsListRequest,
-  GroupsListResponse, MessagesGetRequest, MessagesGetResponse, SearchMessageRequest,
-  SearchMessageResponse, SearchMessageResponseData, SearchUsernamesRequest,
-  SearchUsernamesResponse, ServersCreateRequest, ServersCreateResponse, UsersCreateRequest,
-  UsersCreateResponse, UsersEmailConfirmationRequest, UsersEmailConfirmationResponse,
-  UsersForgotPasswordRequest, UsersForgotPasswordResponse, UsersLoginRequest, UsersLoginResponse,
-  UsersResetPasswordRequest, UsersResetPasswordResponse,
+  ChannelsGetRequest, ChannelsGetResponse, GroupsCreateRequest, GroupsCreateResponse,
+  GroupsListRequest, GroupsListResponse, MessagesGetRequest, MessagesGetResponse,
+  SearchMessageRequest, SearchMessageResponse, SearchMessageResponseData, SearchUsernamesRequest,
+  SearchUsernamesResponse, ServerMembersGetRequest, ServerMembersGetResponse, ServersCreateRequest,
+  ServersCreateResponse, UsersCreateRequest, UsersCreateResponse, UsersEmailConfirmationRequest,
+  UsersEmailConfirmationResponse, UsersForgotPasswordRequest, UsersForgotPasswordResponse,
+  UsersLoginRequest, UsersLoginResponse, UsersResetPasswordRequest, UsersResetPasswordResponse,
+  chaty_service_server::ChatyService, search_message_response,
 };
 use tonic::{Request, Response, Status};
 
 use crate::controller::{
+  ApiController,
   channels::channels_get::channels_get,
   groups::{groups_create::groups_create, groups_list::groups_list},
   messages::messages_get::messages_get,
   search::search_usernames::search_usernames,
-  servers::servers_create::servers_create,
+  servers::{server_members_get::server_members_get, servers_create::servers_create},
   users::{
     users_create::users_create, users_email_confirmation::users_email_confirmation,
     users_forgot_password::users_forgot_password, users_login::users_login,
     users_reset_password::users_reset_password,
   },
-  ApiController,
 };
 
 #[tonic::async_trait]
@@ -101,10 +101,17 @@ impl ChatyService for ApiController {
     servers_create(self, request).await
   }
 
+  async fn server_members_get(
+    &self,
+    request: Request<ServerMembersGetRequest>,
+  ) -> Result<Response<ServerMembersGetResponse>, Status> {
+    server_members_get(self, request).await
+  }
+
   // TODO: implement rpc
   async fn search_message(
     &self,
-    request: Request<SearchMessageRequest>,
+    _request: Request<SearchMessageRequest>,
   ) -> Result<Response<SearchMessageResponse>, Status> {
     Ok(Response::new(SearchMessageResponse {
       response: Some(search_message_response::Response::Data(SearchMessageResponseData {

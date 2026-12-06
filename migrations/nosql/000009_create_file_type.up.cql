@@ -8,5 +8,6 @@ CREATE TYPE IF NOT EXISTS file_type (
   hash text, -- Hash of this file
   uploaded_at bigint, -- When this file was uploaded
   deleted boolean, -- Whether this file was deleted
-  reported boolean -- Whether this file was reported
+  reported boolean, -- Whether this file was reported
+  is_spoiler boolean
 )

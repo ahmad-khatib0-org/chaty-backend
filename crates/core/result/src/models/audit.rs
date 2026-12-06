@@ -19,6 +19,7 @@ pub enum EventName {
   GroupsCreate,
   SearchUsernames,
   ServersCreate,
+  ServerMembersGet,
 }
 
 #[derive(Serialize, Deserialize, Debug, Display, Clone, PartialEq, Eq)]

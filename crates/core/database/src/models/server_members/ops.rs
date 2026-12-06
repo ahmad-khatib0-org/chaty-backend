@@ -41,4 +41,11 @@ pub trait ServerMembersRepository: Sync + Send {
     ctx: Arc<Context>,
     member: &ServerMember,
   ) -> Result<(), DBError>;
+
+  /// get all members of a server
+  async fn server_members_get_members(
+    &self,
+    ctx: Arc<Context>,
+    server_id: &str,
+  ) -> Result<Vec<ServerMember>, DBError>;
 }

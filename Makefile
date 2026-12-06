@@ -14,7 +14,7 @@ help:
 	@sed -n 's/^##//p' ${MAKEFILE_LIST} | column -t -s ':' | sed -e 's/^/ /'
 
 confirm:
-	@echo -n 'Are you sure? [y/N] ' && read ans && [ $${ans:-N} = y ]
+	@echo -n 'Are you sure? [y/N] ' && read ans < /dev/tty && [ "$${ans:-N}" = "y" ]
 
 # ==================================================================================== #
 # SQL MIGRATIONS (PostgreSQL)

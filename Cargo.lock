@@ -627,9 +627,9 @@ dependencies = [
 
 [[package]]
 name = "chaty-proto"
-version = "0.2.33"
+version = "0.2.41"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "20b9e7894fac4692285fe6cd8ce2138ab6a3e644791fa49c158ef4bbc7cdecc6"
+checksum = "be4b8ee4e877ecad0b95d28a0135c2f738fe51be2d1dd86dc792eb1efdd68f59"
 dependencies = [
  "prost 0.13.5",
  "prost-types",

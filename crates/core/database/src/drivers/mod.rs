@@ -209,6 +209,19 @@ impl DatabaseInfoNoSql {
           .await
           .map_err(|e| format!("Failed to prepare insert_server_member: {}", e))?;
 
+        let get_server_members_of_server = session
+          .prepare(
+            r#"
+              SELECT 
+                user_id, username, avatar, nickname, joined_at,
+                roles, timeout, can_publish, can_receive
+              FROM server_members
+              WHERE server_id = ?
+            "#,
+          )
+          .await
+          .map_err(|e| format!("Failed to prepare get_server_members_of_server: {}", e))?;
+
         let get_server_by_id = session
           .prepare(
             r#"
@@ -391,6 +404,7 @@ impl DatabaseInfoNoSql {
               get_server_members_by_ids,
               get_server_members_count,
               insert_server_member,
+              get_server_members_of_server,
             },
             messages: PreparedMessages {
               get_messages_by_channel_id,

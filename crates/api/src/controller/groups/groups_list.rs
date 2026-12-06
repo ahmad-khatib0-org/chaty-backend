@@ -1,8 +1,8 @@
 use std::{sync::Arc, time::Instant};
 
 use chaty_proto::{
-  groups_list_response::Response::{Data, Error},
   GroupsListRequest, GroupsListResponse, GroupsListResponseData,
+  groups_list_response::Response::{Data, Error},
 };
 use chaty_result::{
   context::Context,
@@ -24,8 +24,10 @@ pub async fn groups_list(
   let path = "api.groups.groups_list";
   let req = request.into_inner();
 
-  let return_err =
-    |e: AppError| Response::new(GroupsListResponse { response: Some(Error(e.to_proto())) });
+  let return_err = |e: AppError| {
+    print!("{e}");
+    Response::new(GroupsListResponse { response: Some(Error(e.to_proto())) })
+  };
 
   let ie = |err: BoxedErr| {
     let errors = Some(AppErrorErrors { err: Some(err), ..Default::default() });

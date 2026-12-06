@@ -21,6 +21,7 @@ docker compose exec -T cockroachdb ./cockroach sql --insecure --user=root <<EOF
   CREATE USER IF NOT EXISTS chaty;
   CREATE DATABASE IF NOT EXISTS chaty;
   GRANT ALL ON DATABASE chaty TO chaty;
+  GRANT SYSTEM EXTERNALIOIMPLICITACCESS TO chaty;
   SET CLUSTER SETTING kv.rangefeed.enabled = true;
 EOF
 

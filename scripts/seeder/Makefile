@@ -9,3 +9,7 @@ help:
 	
 reinstall-proto:
 	pip install --force-reinstall --no-deps -r requirements/git.txt
+
+install-deps:
+	pip install -r requirements/base.txt
+	pip install --force-reinstall --no-deps -r requirements/git.txt

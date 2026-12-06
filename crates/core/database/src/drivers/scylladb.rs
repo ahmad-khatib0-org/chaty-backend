@@ -33,6 +33,7 @@ pub struct PreparedServerMembers {
   pub get_server_members_by_ids: PreparedStatement,
   pub get_server_members_count: PreparedStatement,
   pub insert_server_member: PreparedStatement,
+  pub get_server_members_of_server: PreparedStatement,
 }
 
 #[derive(Debug)]
