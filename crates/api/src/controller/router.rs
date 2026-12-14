@@ -1,9 +1,10 @@
 use chaty_proto::{
   ChannelsGetRequest, ChannelsGetResponse, GroupsCreateRequest, GroupsCreateResponse,
-  GroupsListRequest, GroupsListResponse, MessagesGetRequest, MessagesGetResponse,
-  SearchMessageRequest, SearchMessageResponse, SearchMessageResponseData, SearchUsernamesRequest,
-  SearchUsernamesResponse, ServerMembersGetRequest, ServerMembersGetResponse, ServersCreateRequest,
-  ServersCreateResponse, UsersCreateRequest, UsersCreateResponse, UsersEmailConfirmationRequest,
+  GroupsListRequest, GroupsListResponse, GroupsRecipientsGetRequest, GroupsRecipientsGetResponse,
+  MessagesGetRequest, MessagesGetResponse, SearchMessageRequest, SearchMessageResponse,
+  SearchMessageResponseData, SearchUsernamesRequest, SearchUsernamesResponse,
+  ServerMembersGetRequest, ServerMembersGetResponse, ServersCreateRequest, ServersCreateResponse,
+  UsersCreateRequest, UsersCreateResponse, UsersEmailConfirmationRequest,
   UsersEmailConfirmationResponse, UsersForgotPasswordRequest, UsersForgotPasswordResponse,
   UsersLoginRequest, UsersLoginResponse, UsersResetPasswordRequest, UsersResetPasswordResponse,
   chaty_service_server::ChatyService, search_message_response,
@@ -13,7 +14,10 @@ use tonic::{Request, Response, Status};
 use crate::controller::{
   ApiController,
   channels::channels_get::channels_get,
-  groups::{groups_create::groups_create, groups_list::groups_list},
+  groups::{
+    groups_create::groups_create, groups_list::groups_list,
+    groups_recipients_get::groups_recipients_get,
+  },
   messages::messages_get::messages_get,
   search::search_usernames::search_usernames,
   servers::{server_members_get::server_members_get, servers_create::servers_create},
@@ -78,6 +82,13 @@ impl ChatyService for ApiController {
     request: Request<GroupsListRequest>,
   ) -> Result<Response<GroupsListResponse>, Status> {
     groups_list(self, request).await
+  }
+
+  async fn groups_recipients_get(
+    &self,
+    request: Request<GroupsRecipientsGetRequest>,
+  ) -> Result<Response<GroupsRecipientsGetResponse>, Status> {
+    groups_recipients_get(self, request).await
   }
 
   async fn search_usernames(

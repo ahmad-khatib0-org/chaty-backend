@@ -40,6 +40,8 @@ pub struct MetricsCollector {
   pub groups_create_failed: Counter<u64>,
   pub groups_list_total: Counter<u64>,
   pub groups_list_failed: Counter<u64>,
+  pub groups_recipients_get_total: Counter<u64>,
+  pub groups_recipients_get_failed: Counter<u64>,
   pub servers_create_total: Counter<u64>,
   pub servers_create_failed: Counter<u64>,
   pub server_members_get_total: Counter<u64>,
@@ -83,6 +85,8 @@ impl Clone for MetricsCollector {
       groups_create_failed: self.groups_create_failed.clone(),
       groups_list_total: self.groups_list_total.clone(),
       groups_list_failed: self.groups_list_failed.clone(),
+      groups_recipients_get_total: self.groups_recipients_get_total.clone(),
+      groups_recipients_get_failed: self.groups_recipients_get_failed.clone(),
       servers_create_total: self.servers_create_total.clone(),
       servers_create_failed: self.servers_create_failed.clone(),
       server_members_get_total: self.server_members_get_total.clone(),
@@ -208,6 +212,16 @@ impl MetricsCollector {
       .with_description("Total failed group list requests")
       .build();
 
+    let groups_recipients_get_total = meter
+      .u64_counter("api_groups_recipients_get")
+      .with_description("Total group recipients get requests")
+      .build();
+
+    let groups_recipients_get_failed = meter
+      .u64_counter("api_groups_recipients_get_failed")
+      .with_description("Total failed group recipients get requests")
+      .build();
+
     // --- Servers Metrics ---
     let servers_create_total =
       meter.u64_counter("api_servers_create").with_description("Total server creations").build();
@@ -318,6 +332,8 @@ impl MetricsCollector {
       groups_create_failed,
       groups_list_total,
       groups_list_failed,
+      groups_recipients_get_total,
+      groups_recipients_get_failed,
       servers_create_total,
       servers_create_failed,
       server_members_get_total,
@@ -460,6 +476,15 @@ impl MetricsCollector {
   pub fn record_groups_list_failure(&self) {
     self.groups_list_total.add(1, &[]);
     self.groups_list_failed.add(1, &[]);
+  }
+
+  pub fn record_groups_recipients_get_success(&self) {
+    self.groups_recipients_get_total.add(1, &[]);
+  }
+
+  pub fn record_groups_recipients_get_failure(&self) {
+    self.groups_recipients_get_total.add(1, &[]);
+    self.groups_recipients_get_failed.add(1, &[]);
   }
 
   pub fn record_servers_create_success(&self) {

@@ -17,6 +17,7 @@ pub enum EventName {
   UsersForgotPassword,
   UsersResetPassword,
   GroupsCreate,
+  GroupsRecipientsGet,
   SearchUsernames,
   ServersCreate,
   ServerMembersGet,
