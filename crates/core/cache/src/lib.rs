@@ -10,14 +10,14 @@ use std::{
   sync::Arc,
 };
 
-use chaty_config::{config, Settings};
+use chaty_config::{Settings, config};
 use chaty_database::{DatabaseInfoNoSql, DatabaseInfoSql, DatabaseNoSql, DatabaseSql};
 use chaty_result::errors::{BoxedErr, ErrorType, InternalError};
 use deadpool_redis::Pool;
 
 use crate::init::init_redis;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Cache {
   pub(crate) nosql_db: Arc<DatabaseNoSql>,
   pub(crate) sql_db: Arc<DatabaseSql>,

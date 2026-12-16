@@ -18,6 +18,7 @@ members = [
 [workspace.dependencies]
 # core
 chaty-proto = ">=0.0.1, <1.0"
+actix-web = "4"
 
 # DB
 deadpool-redis = { version = "0.22.0", features = ["serde", "rt_tokio_1"] }
@@ -25,3 +26,5 @@ deadpool-redis = { version = "0.22.0", features = ["serde", "rt_tokio_1"] }
 # Async
 async-trait = "0.1.89"
 
+serde = { version = "1", features = ["derive"]  }
+serde_json = "1"
