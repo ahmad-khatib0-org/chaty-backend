@@ -65,7 +65,7 @@ impl ApiController {
     controller
   }
 
-  // run the grpc server
+  /// Run the grpc server
   pub async fn run(self) -> Result<(), BoxedErr> {
     let controller = ApiController { ..self };
     let url = controller.config.hosts.api.clone();

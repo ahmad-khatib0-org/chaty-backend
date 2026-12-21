@@ -10,7 +10,7 @@ use tracing_subscriber::filter::EnvFilter;
 use tracing_subscriber::layer::SubscriberExt;
 
 #[cfg(feature = "sentry")]
-pub use sentry::{capture_error, capture_message, Level};
+pub use sentry::{Level, capture_error, capture_message};
 
 #[cfg(feature = "anyhow")]
 pub use sentry_anyhow::capture_anyhow;
@@ -368,6 +368,34 @@ impl Default for ApiUsers {
   }
 }
 
+pub type Ratelimit = (u32, u32);
+
+#[derive(Deserialize, Debug, Clone)]
+pub struct ApiRatelimitOverride {
+  pub key: String,
+  pub overrides: HashMap<String, Ratelimit>,
+}
+
+impl Default for ApiRatelimitOverride {
+  fn default() -> Self {
+    Self { key: "".to_string(), overrides: HashMap::new() }
+  }
+}
+
+#[derive(Deserialize, Debug, Clone)]
+pub struct ApiRatelimits {
+  /// Ratelimit used for buckets with no entry in `defaults`
+  pub fallback: Ratelimit,
+  pub defaults: HashMap<String, Ratelimit>,
+  pub overrides: Vec<ApiRatelimitOverride>,
+}
+
+impl Default for ApiRatelimits {
+  fn default() -> Self {
+    Self { fallback: Ratelimit::default(), defaults: HashMap::new(), overrides: vec![] }
+  }
+}
+
 #[derive(Deserialize, Debug, Clone)]
 pub struct Api {
   pub registration: ApiRegistration,
@@ -376,6 +404,7 @@ pub struct Api {
   pub workers: ApiWorkers,
   pub livekit: ApiLiveKit,
   pub users: ApiUsers,
+  pub ratelimits: ApiRatelimits,
 }
 
 impl Default for Api {
@@ -387,6 +416,7 @@ impl Default for Api {
       workers: ApiWorkers::default(),
       livekit: ApiLiveKit::default(),
       users: ApiUsers::default(),
+      ratelimits: ApiRatelimits::default(),
     }
   }
 }

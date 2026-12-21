@@ -7,7 +7,7 @@ use std::{
 
 use async_trait::async_trait;
 use chaty_cache::Cache;
-use chaty_proto::User;
+use chaty_result::context::Context;
 use deadpool_redis::{
   Connection,
   redis::{ExistenceCheck, Pipeline, SetExpiry, SetOptions},
@@ -20,15 +20,15 @@ pub trait RequestKind {
   type R<'a>;
 }
 
-#[async_trait()]
+#[async_trait(?Send)]
 pub trait RatelimitResolver<R>: Send + Sync {
   async fn resolve_bucket<'a>(
     &self,
     request: &'a R,
-    user: Option<&User>,
+    ctx: Option<&Context>,
   ) -> (&'a str, Option<&'a str>);
 
-  async fn resolve_bucket_limit(&self, bucket: &str, user: Option<&User>) -> (u32, u32);
+  async fn resolve_bucket_limit(&self, bucket: &str, ctx: Option<&Context>) -> (u32, u32);
 
   fn apply_bucket(&self, bucket: &str, resource: Option<&str>) -> String;
 }
@@ -36,11 +36,14 @@ pub trait RatelimitResolver<R>: Send + Sync {
 #[derive(Clone)]
 pub struct RatelimitStorage<K: RequestKind> {
   pub resolver: Arc<dyn for<'a> RatelimitResolver<K::R<'a>>>,
-  pub cache: Cache,
+  pub cache: Arc<Cache>,
 }
 
 impl<K: RequestKind> RatelimitStorage<K> {
-  pub fn new<R: for<'a> RatelimitResolver<K::R<'a>> + 'static>(resolver: R, cache: Cache) -> Self {
+  pub fn new<R: for<'a> RatelimitResolver<K::R<'a>> + 'static>(
+    resolver: R,
+    cache: Arc<Cache>,
+  ) -> Self {
     Self { resolver: Arc::new(resolver), cache }
   }
 }
@@ -150,7 +153,10 @@ impl Ratelimiter {
       panic!("Window must be greater than 0 seconds");
     }
 
-    let mut conn = cache.get_conn("core/ratelimits").await.expect("should get a redis connection");
+    let mut conn = cache
+      .get_conn("core.ratelimits.ratelimiter::from")
+      .await
+      .expect("should get a redis connection");
     let now = now();
 
     let mut entry = Entry::from(&mut conn, now, key, window).await;

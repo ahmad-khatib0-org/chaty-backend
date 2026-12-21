@@ -71,7 +71,7 @@ hosts:
   app: "http://localhost:3000"
   api: "0.0.0.0:50050"
   ws: "ws://localhost:3002"
-  files: "http://localhost:3003"
+  files: "0.0.0.0:3003"
   gifs: "http://localhost:3004"
   auth: auth-service:50051
   # Public urls for livekit nodes
@@ -137,6 +137,17 @@ api:
   # User-related settings
   users:
     early_adopter_cutoff: null
+  ratelimits:
+    # Buckets are configurable as (rate, window).
+    fallback: [10, 10]
+    defaults:
+      "users/<id>/default_avatar": [1, 5]
+    # Example config for a ratelimit override. Any user with the ratelimit
+    # key corresponding to this will have its ratelimits elevated to this.
+    overrides:
+      - key: "some-id"
+        overrides:
+          "users/<id>/default_avatar": [10, 5]
 # Push notification daemon configuration
 pushd:
   # Changes the names of the queues to not overlap

@@ -2,8 +2,8 @@ use std::{borrow::Cow, collections::HashSet, sync::Arc};
 
 use async_trait::async_trait;
 use chaty_permission::{
-  calculate_user_permissions, ChannelType, Override, PermissionQuery, PermissionValue,
-  RelationshipStatus, DEFAULT_PERMISSION_DIRECT_MESSAGE,
+  ChannelType, DEFAULT_PERMISSION_DIRECT_MESSAGE, Override, PermissionQuery, PermissionValue,
+  RelationshipStatus, calculate_user_permissions,
 };
 use chaty_proto::{Channel, Server, ServerMember, User, UserRelationshipStatus};
 use chaty_result::context::Context;
@@ -41,11 +41,7 @@ impl PermissionQuery for DatabasePermissionQuery<'_> {
 
   /// Is our perspective user and the currently selected user the same?
   async fn are_the_users_same(&mut self) -> bool {
-    if let Some(other_user) = &self.user {
-      self.perspective.id == other_user.id
-    } else {
-      false
-    }
+    if let Some(other_user) = &self.user { self.perspective.id == other_user.id } else { false }
   }
 
   /// Get the relationship with have with the currently selected user
@@ -81,11 +77,7 @@ impl PermissionQuery for DatabasePermissionQuery<'_> {
 
   /// Whether the currently selected user is a bot
   async fn user_is_bot(&mut self) -> bool {
-    if let Some(other_user) = &self.user {
-      other_user.bot.is_some()
-    } else {
-      false
-    }
+    if let Some(other_user) = &self.user { other_user.bot.is_some() } else { false }
   }
 
   /// Do we have a mutual connection with the currently selected user?
@@ -97,7 +89,7 @@ impl PermissionQuery for DatabasePermissionQuery<'_> {
     }
 
     let Some(user) = &self.user else {
-        return false;
+      return false;
     };
 
     let (p_servers, u_servers) = tokio::join!(
@@ -137,11 +129,7 @@ impl PermissionQuery for DatabasePermissionQuery<'_> {
 
   /// Is our perspective user the server's owner?
   async fn is_server_owner(&mut self) -> bool {
-    if let Some(server) = &self.server {
-      server.owner_id == self.perspective.id
-    } else {
-      false
-    }
+    if let Some(server) = &self.server { server.owner_id == self.perspective.id } else { false }
   }
 
   /// Is our perspective user a member of the server?
@@ -164,11 +152,7 @@ impl PermissionQuery for DatabasePermissionQuery<'_> {
 
   /// Get default server permission
   async fn get_default_server_permissions(&mut self) -> u64 {
-    if let Some(server) = &self.server {
-      server.default_permissions as u64
-    } else {
-      0
-    }
+    if let Some(server) = &self.server { server.default_permissions as u64 } else { 0 }
   }
 
   async fn get_our_server_role_overrides(&mut self) -> Vec<Override> {
@@ -202,19 +186,11 @@ impl PermissionQuery for DatabasePermissionQuery<'_> {
   }
 
   async fn have_publish_overwrites(&mut self) -> bool {
-    if let Some(member) = &self.member {
-      member.can_publish
-    } else {
-      true
-    }
+    if let Some(member) = &self.member { member.can_publish } else { true }
   }
 
   async fn have_receive_overwrites(&mut self) -> bool {
-    if let Some(member) = &self.member {
-      member.can_receive
-    } else {
-      true
-    }
+    if let Some(member) = &self.member { member.can_receive } else { true }
   }
 
   // * For calculating channel permission
@@ -401,6 +377,15 @@ impl<'a> DatabasePermissionQuery<'a> {
       cached_user_permission: Some(calculate_user_permissions(&mut self).await),
       ..self
     }
+  }
+
+  /// Calculate the permission value
+  pub async fn calc(self) -> DatabasePermissionQuery<'a> {
+    if self.cached_permission.is_some() {
+      return self;
+    }
+
+    self
   }
 
   /// Use user

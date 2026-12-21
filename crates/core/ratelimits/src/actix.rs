@@ -8,11 +8,13 @@ use actix_web::{
   body::{BoxBody, MessageBody},
   dev::{Service, ServiceRequest, ServiceResponse, Transform, forward_ready},
   http::header::{HeaderName, HeaderValue},
-  web::{Data, resource},
+  web::Data,
 };
 use chaty_config::config;
-use chaty_proto::User;
-use chaty_result::errors::{ErrorType, InternalError};
+use chaty_result::{
+  context::Context,
+  errors::{ErrorType, InternalError},
+};
 use futures_util::future::{LocalBoxFuture, Ready, ready};
 
 use crate::ratelimiter::{
@@ -78,19 +80,14 @@ where
         )
         .clone();
 
-      let user = req.extensions().get::<User>().cloned();
-
-      let identifier =
-        if let Some(ref u) = user { u.id.clone() } else { to_real_ip(&req.request()).await };
-
-      let (bucket, resource) = storage.resolver.resolve_bucket(req.request(), user.as_ref()).await;
-      let (limit, window) = storage.resolver.resolve_bucket_limit(bucket, user.as_ref()).await;
+      let identifier = get_identifier(&req).await;
+      let (bucket, resource, limit, window) = get_bucket_info(&req, &storage).await;
 
       let result = Ratelimiter::from(
         &identifier,
         limit,
         window,
-        (&storage.resolver.apply_bucket(bucket, resource), resource),
+        (&storage.resolver.apply_bucket(&bucket, resource.as_deref()), resource.as_deref()),
         &storage.cache,
       )
       .await;
@@ -113,6 +110,7 @@ where
             .map_into_boxed_body(),
         );
       }
+
       let rl = result.unwrap();
       let mut res = service.call(req).await?;
       let headers = res.response_mut().headers_mut();
@@ -140,11 +138,11 @@ where
 }
 
 pub async fn ratelimit_info(storage: Data<RatelimitStorage>, req: HttpRequest) -> HttpResponse {
-  let user = req.extensions().get::<User>().cloned();
-  let identifier = if let Some(ref u) = user { u.id.clone() } else { to_real_ip(&req).await };
+  let ctx = req.extensions().get::<Context>().cloned();
+  let identifier = if let Some(ref u) = ctx { u.session().user_id } else { to_real_ip(&req).await };
 
-  let (bucket, resource) = storage.resolver.resolve_bucket(&req, user.as_ref()).await;
-  let (limit, window) = storage.resolver.resolve_bucket_limit(bucket, user.as_ref()).await;
+  let (bucket, resource) = storage.resolver.resolve_bucket(&req, ctx.as_ref()).await;
+  let (limit, window) = storage.resolver.resolve_bucket_limit(bucket, ctx.as_ref()).await;
 
   let rl = Ratelimiter::from(
     &identifier,
@@ -161,6 +159,40 @@ pub async fn ratelimit_info(storage: Data<RatelimitStorage>, req: HttpRequest) -
       HttpResponse::TooManyRequests().json(RatelimitInformation::Failure { retry_after: rl.reset })
     }
   }
+}
+
+async fn get_identifier(req: &ServiceRequest) -> String {
+  // clone user_id out; drop the extensions borrow BEFORE any await
+  let user_id: Option<String> = {
+    let ext = req.extensions();
+    ext.get::<Context>().map(|c| c.session().user_id.clone())
+  };
+
+  if let Some(id) = user_id {
+    if !id.is_empty() {
+      return id;
+    }
+  }
+  to_real_ip(req.request()).await
+}
+/// Returns bucket, resource, limit, window
+async fn get_bucket_info<'a>(
+  req: &'a ServiceRequest,
+  storage: &'a Data<RatelimitStorage>,
+) -> (String, Option<String>, u32, u32) {
+  // 1. Clone Context out (Arc/Context clone), then drop `ext` before awaiting
+  let ctx_owned: Option<Context> = {
+    let ext = req.extensions();
+    ext.get::<Context>().cloned()
+  };
+
+  let ctx_ref = ctx_owned.as_ref();
+
+  // 2. Await using owned Context; no RefCell borrow held across await
+  let (bucket, resource) = storage.resolver.resolve_bucket(req.request(), ctx_ref).await;
+  let (limit, window) = storage.resolver.resolve_bucket_limit(bucket, ctx_ref).await;
+
+  (bucket.to_string(), resource.map(|r| r.to_string()), limit, window)
 }
 
 /// Fallback IP from the TCP connection (no proxy headers)

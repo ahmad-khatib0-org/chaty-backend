@@ -44,7 +44,7 @@ impl ServersRepository for ScyllaDb {
     Ok(server_db)
   }
 
-  async fn servers_insert(&self, ctx: Arc<Context>, server: &Server) -> Result<(), DBError> {
+  async fn servers_insert(&self, _ctx: Arc<Context>, server: &Server) -> Result<(), DBError> {
     let path = "database.servers.insert_server".to_string();
 
     let de = |err: BoxedErr, msg: &str| {

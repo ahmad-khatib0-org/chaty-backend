@@ -178,6 +178,7 @@ impl UserApiExt for User {
         privileged: self.privileged,
         bot: self.bot,
         relationship: relationship.to_string(),
+        ratelimit_overrides: self.ratelimit_overrides,
         created_at: self.created_at,
         updated_at: self.updated_at,
       }

@@ -1,4 +1,6 @@
-#[derive(Clone, Debug, Default)]
+use serde::Serialize;
+
+#[derive(Clone, Debug, Default, Serialize)]
 pub struct Session {
   pub id: String,
   pub token: String,
@@ -33,7 +35,7 @@ impl Session {
   }
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Serialize)]
 pub struct Context {
   pub session: Session,
   pub request_id: String,

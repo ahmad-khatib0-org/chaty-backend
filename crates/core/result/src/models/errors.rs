@@ -1,11 +1,11 @@
 use std::{collections::HashMap, error::Error, fmt, sync::Arc};
 
 use chaty_proto::AppError as AppErrorProto;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, Serializer};
 use serde_json::Value;
 use tonic::Code;
 
-use crate::{context::Context, tr, TranslateFunc};
+use crate::{TranslateFunc, context::Context, tr};
 
 pub type BoxedErr = Box<dyn Error + Sync + Send>;
 pub type OptionalErr = Option<BoxedErr>;
@@ -143,15 +143,27 @@ pub struct AppErrorError {
   pub params: Option<HashMap<String, Value>>,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Serialize)]
 pub struct AppErrorErrors {
+  #[serde(serialize_with = "serialize_boxed_err")]
   pub err: OptionalErr,
   pub errors: Option<HashMap<String, String>>,
   pub errors_internal: Option<HashMap<String, AppErrorError>>,
 }
 
-#[derive(Debug)]
+fn serialize_boxed_err<S>(err: &OptionalErr, ser: S) -> Result<S::Ok, S::Error>
+where
+  S: Serializer,
+{
+  match err {
+    Some(e) => ser.serialize_some(&e.to_string()),
+    None => ser.serialize_none(),
+  }
+}
+
+#[derive(Debug, Serialize)]
 pub struct AppError {
+  #[serde(skip_serializing)]
   pub ctx: Arc<Context>,
   pub id: String,
   pub path: String,
