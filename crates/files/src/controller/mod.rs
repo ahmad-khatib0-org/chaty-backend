@@ -1,3 +1,4 @@
+pub(crate) mod audit;
 mod users;
 
 use actix_web::web::{self, ServiceConfig};

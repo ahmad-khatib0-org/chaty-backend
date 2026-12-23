@@ -126,6 +126,7 @@ pub struct Hosts {
   pub api_metrics: String,
   pub auth_metrics: String,
   pub search_metrics: String,
+  pub files_metrics: String,
 }
 
 impl Default for Hosts {
@@ -142,6 +143,7 @@ impl Default for Hosts {
       api_metrics: "0.0.0.0:8888".to_string(),
       auth_metrics: "0.0.0.0:8889".to_string(),
       search_metrics: "0.0.0.0:8890".to_string(),
+      files_metrics: "0.0.0.0:8891".to_string(),
     }
   }
 }

@@ -21,6 +21,10 @@ pub enum EventName {
   SearchUsernames,
   ServersCreate,
   ServerMembersGet,
+  FilesGet,
+  FilesUpload,
+  FilesDelete,
+  UsersGetDefaultAvatar,
 }
 
 #[derive(Serialize, Deserialize, Debug, Display, Clone, PartialEq, Eq)]

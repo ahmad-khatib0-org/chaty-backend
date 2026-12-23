@@ -1,6 +1,7 @@
-#[cfg(not(rust_analyzer))]
 mod middleware_context;
 mod middleware_ratelimits;
+pub mod observability;
+pub use observability::MetricsCollectorArgs;
 
 use std::sync::Arc;
 
@@ -14,30 +15,43 @@ use chaty_result::errors::BoxedErr;
 
 use crate::{
   controller::routes,
-  server::{middleware_context::ContextMiddleware, middleware_ratelimits::ActixRatelimits},
+  server::{
+    middleware_context::ContextMiddleware, middleware_ratelimits::ActixRatelimits,
+    observability::MetricsCollector,
+  },
 };
 
 #[derive(Clone)]
 pub struct FilesServer {
   pub(super) cache: Arc<Cache>,
   pub(super) storage: Arc<RatelimitStorage>,
+  pub(super) metrics: Arc<MetricsCollector>,
 }
 
 impl FilesServer {
   pub async fn new() -> Result<FilesServer, BoxedErr> {
     let cache = Arc::new(Cache::new().await?);
 
+    let config = config().await;
+
+    let metrics = Arc::new(
+      MetricsCollector::new(MetricsCollectorArgs { config: Arc::new(config.clone()) }).await?,
+    );
+
     let resolver = ActixRatelimits { cache: cache.clone() };
 
     let storage = Arc::new(RatelimitStorage::new(resolver, cache.clone()));
 
-    let server = FilesServer { cache, storage };
+    let server = FilesServer { cache, storage, metrics };
     Ok(server)
   }
 
   pub async fn run(&self) -> Result<(), BoxedErr> {
     let config = config().await;
     let storage = self.storage.clone();
+    let metrics = self.metrics.clone();
+
+    println!("http files server is running on: {}", config.hosts.files);
 
     HttpServer::new(move || {
       let cors = Cors::default()
@@ -54,6 +68,7 @@ impl FilesServer {
 
       App::new()
         .app_data(Data::new((*storage).clone()))
+        .app_data(Data::new((*metrics).clone()))
         .wrap(RatelimitMiddleware)
         .wrap(ContextMiddleware)
         .wrap(cors)

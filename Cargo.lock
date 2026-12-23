@@ -745,8 +745,11 @@ dependencies = [
  "chaty-config",
  "chaty-ratelimits",
  "chaty-result",
+ "chaty-utils",
  "futures-util",
+ "opentelemetry 0.31.0",
  "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -831,7 +834,17 @@ dependencies = [
 name = "chaty-utils"
 version = "0.1.3"
 dependencies = [
+ "chaty-result",
  "chrono",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "opentelemetry 0.31.0",
+ "opentelemetry-prometheus",
+ "opentelemetry_sdk 0.31.0",
+ "prometheus",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]

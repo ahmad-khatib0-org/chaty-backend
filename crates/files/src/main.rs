@@ -12,7 +12,7 @@ async fn main() -> Result<(), BoxedErr> {
 
   match server.run().await {
     Ok(()) => {}
-    Err(err) => println!("{err}"),
+    Err(err) => println!("an error occurred {err}"),
   }
 
   Ok(())
